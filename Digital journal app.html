@@ -1,0 +1,477 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1814;--ink2:#4a4540;--ink3:#8a8480;
+  --paper:#f7f4ef;--paper2:#eeebe4;--paper3:#e4e0d8;
+  --gold:#b8860b;--gold2:#d4a017;--gold-bg:#fdf8ed;
+  --ai:#2d6a4f;--ai2:#40916c;--ai-bg:#e8f5ee;
+  --border:rgba(26,24,20,0.12);--border2:rgba(26,24,20,0.2);
+  --r:10px;--rs:6px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);min-height:600px}
+.shell{display:flex;height:700px;border:1px solid var(--border2);border-radius:16px;overflow:hidden;background:var(--paper)}
+
+/* SIDEBAR */
+.side{width:250px;flex-shrink:0;background:var(--ink);display:flex;flex-direction:column;color:#e8e4dc}
+.side-brand{padding:20px 18px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.brand-mark{width:28px;height:28px;border-radius:6px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:var(--ink);font-family:'Lora',serif}
+.brand-name{font-size:14px;font-weight:500;letter-spacing:.01em;color:#e8e4dc}
+.side-search{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.side-search input{width:100%;padding:7px 10px 7px 32px;border-radius:var(--rs);border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.06);color:#e8e4dc;font-size:12px;font-family:'DM Sans',sans-serif;outline:none}
+.side-search input::placeholder{color:rgba(255,255,255,0.3)}
+.side-search input:focus{border-color:rgba(184,134,11,0.5)}
+.side-search-wrap{position:relative}
+.side-search-wrap i{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:14px;color:rgba(255,255,255,0.3);pointer-events:none}
+.side-sec{padding:10px 14px 4px;font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,0.3)}
+.side-list{flex:1;overflow-y:auto;padding:4px 8px}
+.side-list::-webkit-scrollbar{width:3px}.side-list::-webkit-scrollbar-track{background:transparent}.side-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px}
+.entry-row{padding:9px 10px;border-radius:var(--rs);cursor:pointer;transition:background .15s;margin-bottom:2px}
+.entry-row:hover{background:rgba(255,255,255,0.06)}
+.entry-row.sel{background:rgba(184,134,11,0.15);border-left:2px solid var(--gold)}
+.entry-row.sel .er-title{color:#e8d89a}
+.er-date{font-size:10px;color:rgba(255,255,255,0.3);margin-bottom:2px;display:flex;align-items:center;justify-content:space-between}
+.er-mood-dot{width:6px;height:6px;border-radius:50%}
+.er-title{font-size:12px;font-weight:500;color:rgba(255,255,255,0.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:1px}
+.er-snip{font-size:11px;color:rgba(255,255,255,0.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-footer{padding:12px 14px;border-top:1px solid rgba(255,255,255,0.08)}
+.new-entry-btn{width:100%;padding:9px;border-radius:var(--rs);background:var(--gold);color:var(--ink);border:none;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s}
+.new-entry-btn:hover{background:var(--gold2)}
+.no-entries{padding:20px;text-align:center;font-size:12px;color:rgba(255,255,255,0.25)}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--paper)}
+
+/* TOPBAR */
+.topbar{padding:14px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--paper);flex-shrink:0}
+.tb-left{display:flex;align-items:center;gap:10px}
+.mood-badge{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:500;background:var(--paper2);color:var(--ink2);border:1px solid var(--border);cursor:default;transition:all .2s}
+.tb-date{font-size:12px;color:var(--ink3)}
+.tb-actions{display:flex;gap:6px}
+.tb-btn{padding:6px 12px;border-radius:var(--rs);border:1px solid var(--border);background:transparent;color:var(--ink2);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:5px;transition:all .15s}
+.tb-btn:hover{background:var(--paper2);border-color:var(--border2)}
+.tb-btn.ai-btn{background:var(--ai-bg);border-color:rgba(45,106,79,0.2);color:var(--ai)}
+.tb-btn.ai-btn:hover{background:#d0ead9}
+
+/* WRITING AREA */
+.write-area{flex:1;overflow-y:auto;padding:32px 40px}
+.write-area::-webkit-scrollbar{width:4px}.write-area::-webkit-scrollbar-track{background:transparent}.write-area::-webkit-scrollbar-thumb{background:var(--paper3);border-radius:2px}
+.entry-title-inp{width:100%;font-family:'Lora',serif;font-size:26px;font-weight:500;border:none;background:transparent;color:var(--ink);outline:none;line-height:1.3;margin-bottom:16px}
+.entry-title-inp::placeholder{color:var(--paper3)}
+.divider-line{width:48px;height:1.5px;background:var(--gold);margin-bottom:20px;border-radius:1px}
+.entry-body-inp{width:100%;border:none;background:transparent;color:var(--ink);font-family:'Lora',serif;font-size:16px;line-height:1.9;resize:none;outline:none;min-height:320px}
+.entry-body-inp::placeholder{color:var(--paper3)}
+
+/* AI PANEL */
+.ai-panel{border-top:1px solid var(--border);background:var(--paper2);flex-shrink:0}
+.ai-panel-tabs{display:flex;border-bottom:1px solid var(--border);padding:0 20px}
+.ai-tab{padding:10px 14px;font-size:12px;font-weight:500;color:var(--ink3);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;background:transparent;border-left:none;border-right:none;border-top:none;font-family:'DM Sans',sans-serif}
+.ai-tab.active{color:var(--ai);border-bottom-color:var(--ai)}
+.ai-tab:hover:not(.active){color:var(--ink2)}
+.ai-content{padding:16px 20px;min-height:100px;max-height:180px;overflow-y:auto}
+.ai-content::-webkit-scrollbar{width:3px}.ai-content::-webkit-scrollbar-thumb{background:var(--paper3);border-radius:2px}
+.ai-placeholder{font-size:13px;color:var(--ink3);font-style:italic;line-height:1.6}
+.ai-result{font-size:13px;color:var(--ink2);line-height:1.7}
+.ai-result strong{color:var(--ink);font-weight:500}
+.ai-loading{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ai)}
+.ai-dots span{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--ai);animation:dot 1.2s infinite both}
+.ai-dots span:nth-child(2){animation-delay:.2s}.ai-dots span:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,80%,100%{opacity:.2;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+.prompt-chips{display:flex;flex-wrap:wrap;gap:6px}
+.prompt-chip{padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:var(--paper);font-size:11px;color:var(--ink2);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.prompt-chip:hover{background:var(--ai-bg);border-color:rgba(45,106,79,0.3);color:var(--ai)}
+.insight-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.insight-card{background:var(--paper);border:1px solid var(--border);border-radius:var(--rs);padding:10px 12px}
+.ic-label{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);margin-bottom:4px}
+.ic-val{font-size:13px;color:var(--ink2)}
+
+/* BOTTOM BAR */
+.bot-bar{padding:10px 24px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--paper);flex-shrink:0}
+.wc{font-size:11px;color:var(--ink3)}
+.save-btn{padding:7px 18px;border-radius:var(--rs);background:var(--ink);color:var(--paper);border:none;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:5px;transition:background .15s}
+.save-btn:hover{background:var(--ink2)}
+.del-btn{padding:7px 10px;border-radius:var(--rs);background:transparent;color:var(--ink3);border:1px solid var(--border);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:4px;transition:all .15s}
+.del-btn:hover{color:#c0392b;border-color:#c0392b}
+.bot-right{display:flex;gap:6px;align-items:center}
+
+/* EMPTY */
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px;text-align:center}
+.empty-icon{font-size:36px;color:var(--paper3);margin-bottom:14px}
+.empty-title{font-family:'Lora',serif;font-size:20px;color:var(--ink2);margin-bottom:8px}
+.empty-sub{font-size:13px;color:var(--ink3);line-height:1.6;max-width:280px;margin-bottom:20px}
+.empty-cta{padding:9px 22px;border-radius:var(--rs);background:var(--gold);color:var(--ink);border:none;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+.empty-cta:hover{background:var(--gold2)}
+
+/* Toast */
+.toast{position:absolute;bottom:56px;right:20px;background:var(--ink);color:#e8e4dc;padding:8px 14px;border-radius:var(--rs);font-size:12px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10}
+
+.mood-sel-wrap{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px}
+.mood-opt{padding:3px 9px;border-radius:20px;border:1px solid var(--border);background:transparent;font-size:11px;color:var(--ink2);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.mood-opt:hover,.mood-opt.sel{background:var(--ai-bg);border-color:rgba(45,106,79,0.3);color:var(--ai)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.tag-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag-pill-e{display:flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;background:var(--paper2);border:1px solid var(--border);font-size:11px;color:var(--ink2)}
+.tag-pill-e button{background:none;border:none;cursor:pointer;color:var(--ink3);font-size:12px;line-height:1;padding:0;margin-left:1px}
+.tag-inp-inline{border:none;background:transparent;outline:none;font-size:11px;color:var(--ink2);width:80px;font-family:'DM Sans',sans-serif}
+.tag-inp-inline::placeholder{color:var(--paper3)}
+</style>
+
+<h2 class="sr-only">AI-powered digital journal — write entries with real-time AI mood detection, reflection prompts, and pattern insights</h2>
+
+<div class="shell" id="shell">
+  <div class="side">
+    <div class="side-brand">
+      <div class="brand-mark">J</div>
+      <span class="brand-name">Journal</span>
+    </div>
+    <div class="side-search">
+      <div class="side-search-wrap">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="text" placeholder="Search entries…" id="s-search" oninput="doSearch()">
+      </div>
+    </div>
+    <div class="side-sec">Recent</div>
+    <div class="side-list" id="side-list"></div>
+    <div class="side-footer">
+      <button class="new-entry-btn" onclick="newEntry()"><i class="ti ti-plus" aria-hidden="true"></i> New entry</button>
+    </div>
+  </div>
+
+  <div class="main" id="main">
+    <div id="empty-state" class="empty" style="display:flex">
+      <i class="ti ti-feather empty-icon" aria-hidden="true"></i>
+      <div class="empty-title">Your thoughts, amplified by AI</div>
+      <div class="empty-sub">Write freely. Your AI companion will detect your mood, offer reflections, and surface patterns across your journey.</div>
+      <button class="empty-cta" onclick="newEntry()">Begin writing</button>
+    </div>
+
+    <div id="editor-shell" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+      <div class="topbar">
+        <div class="tb-left">
+          <span class="tb-date" id="tb-date"></span>
+          <div class="mood-badge" id="mood-badge" style="display:none">
+            <span id="mood-dot" style="width:7px;height:7px;border-radius:50%;display:inline-block"></span>
+            <span id="mood-label">Detecting…</span>
+          </div>
+        </div>
+        <div class="tb-actions">
+          <button class="tb-btn ai-btn" onclick="runAI('reflect')" aria-label="AI reflection"><i class="ti ti-sparkles" aria-hidden="true"></i> Reflect</button>
+          <button class="tb-btn ai-btn" onclick="runAI('summary')" aria-label="Summarise entry"><i class="ti ti-text-size" aria-hidden="true"></i> Summarise</button>
+          <button class="tb-btn" onclick="runAI('prompt')" aria-label="Writing prompts"><i class="ti ti-wand" aria-hidden="true"></i> Prompts</button>
+        </div>
+      </div>
+
+      <div class="write-area" id="write-area">
+        <input class="entry-title-inp" type="text" placeholder="Give this moment a title…" id="e-title" oninput="onEdit()">
+        <div class="divider-line"></div>
+        <textarea class="entry-body-inp" id="e-body" placeholder="Start writing — your AI companion is listening…" oninput="onEdit(); scheduleMoodDetect()"></textarea>
+        <div class="mood-sel-wrap" id="mood-sel-wrap" style="margin-top:16px;display:none">
+          <span style="font-size:11px;color:var(--ink3);margin-right:4px;line-height:2">Mood:</span>
+          <button class="mood-opt" data-m="joyful" onclick="setMoodManual('joyful')">Joyful</button>
+          <button class="mood-opt" data-m="grateful" onclick="setMoodManual('grateful')">Grateful</button>
+          <button class="mood-opt" data-m="reflective" onclick="setMoodManual('reflective')">Reflective</button>
+          <button class="mood-opt" data-m="calm" onclick="setMoodManual('calm')">Calm</button>
+          <button class="mood-opt" data-m="anxious" onclick="setMoodManual('anxious')">Anxious</button>
+          <button class="mood-opt" data-m="melancholy" onclick="setMoodManual('melancholy')">Melancholy</button>
+          <button class="mood-opt" data-m="excited" onclick="setMoodManual('excited')">Excited</button>
+        </div>
+        <div class="tag-row" id="tag-row">
+          <input class="tag-inp-inline" type="text" placeholder="+ add tag…" id="tag-inp" onkeydown="addTagKey(event)">
+        </div>
+      </div>
+
+      <div class="ai-panel" id="ai-panel">
+        <div class="ai-panel-tabs">
+          <button class="ai-tab active" id="tab-reflect" onclick="switchTab('reflect')">Reflection</button>
+          <button class="ai-tab" id="tab-summary" onclick="switchTab('summary')">Summary</button>
+          <button class="ai-tab" id="tab-prompt" onclick="switchTab('prompt')">Prompts</button>
+          <button class="ai-tab" id="tab-insight" onclick="switchTab('insight')">Insights</button>
+        </div>
+        <div class="ai-content" id="ai-content">
+          <div class="ai-placeholder">Write a few lines, then tap <strong>Reflect</strong> — your AI companion will meet you where you are.</div>
+        </div>
+      </div>
+
+      <div class="bot-bar" style="position:relative">
+        <span class="wc" id="wc">0 words</span>
+        <div class="bot-right">
+          <button class="del-btn" onclick="deleteEntry()"><i class="ti ti-trash" aria-hidden="true"></i></button>
+          <button class="save-btn" onclick="saveEntry()"><i class="ti ti-check" aria-hidden="true"></i> Save</button>
+        </div>
+        <div class="toast" id="toast">Saved</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+
+<script>
+const MOOD_META = {
+  joyful:     {color:'#f59e0b',label:'Joyful'},
+  grateful:   {color:'#10b981',label:'Grateful'},
+  reflective: {color:'#6366f1',label:'Reflective'},
+  calm:       {color:'#06b6d4',label:'Calm'},
+  anxious:    {color:'#f97316',label:'Anxious'},
+  melancholy: {color:'#8b5cf6',label:'Melancholy'},
+  excited:    {color:'#ec4899',label:'Excited'},
+};
+
+let entries = [], currentId = null, searchQ = '', activeTab = 'reflect';
+let moodTimer = null, aiRunning = false;
+
+function gid(){ return 'e'+Date.now()+Math.random().toString(36).slice(2,5); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function fmtDate(iso){ const d=new Date(iso+'T00:00:00'); return d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}); }
+function wc(t){ return t.trim() ? t.trim().split(/\s+/).length : 0; }
+
+async function load(){
+  try{ if(window.storage){ const r=await window.storage.get('journal-v2'); if(r&&r.value) entries=JSON.parse(r.value); } }catch(e){}
+}
+async function persist(){
+  try{ if(window.storage) await window.storage.set('journal-v2',JSON.stringify(entries)); }catch(e){}
+}
+
+function renderSide(){
+  const list = document.getElementById('side-list');
+  const q = searchQ.toLowerCase();
+  const filtered = entries.filter(e=>!q||(e.title+e.body).toLowerCase().includes(q))
+    .sort((a,b)=>b.date.localeCompare(a.date));
+  if(!filtered.length){ list.innerHTML=`<div class="no-entries">${q?'No results':'No entries yet'}</div>`; return; }
+  list.innerHTML = filtered.map(e=>{
+    const mm = e.mood && MOOD_META[e.mood];
+    return `<div class="entry-row ${e.id===currentId?'sel':''}" onclick="openEntry('${e.id}')">
+      <div class="er-date">
+        <span>${new Date(e.date+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>
+        ${mm?`<span class="er-mood-dot" style="background:${mm.color}" title="${mm.label}"></span>`:''}
+      </div>
+      <div class="er-title">${e.title||'Untitled entry'}</div>
+      <div class="er-snip">${(e.body||'').slice(0,55)}${(e.body||'').length>55?'…':''}</div>
+    </div>`;
+  }).join('');
+}
+
+function openEntry(id){
+  currentId = id;
+  const e = entries.find(x=>x.id===id); if(!e) return;
+  showEditor();
+  document.getElementById('e-title').value = e.title||'';
+  document.getElementById('e-body').value = e.body||'';
+  document.getElementById('tb-date').textContent = fmtDate(e.date);
+  updateWC();
+  renderMoodBadge(e.mood);
+  renderMoodBtns(e.mood);
+  renderTags(e.tags||[]);
+  setAIPlaceholder();
+  renderSide();
+}
+
+function newEntry(){
+  const e = {id:gid(),date:today(),title:'',body:'',mood:'',tags:[],createdAt:Date.now()};
+  entries.unshift(e); currentId=e.id;
+  showEditor();
+  document.getElementById('e-title').value='';
+  document.getElementById('e-body').value='';
+  document.getElementById('tb-date').textContent = fmtDate(today());
+  updateWC(); renderMoodBadge(''); renderMoodBtns('');
+  renderTags([]); setAIPlaceholder();
+  renderSide();
+  setTimeout(()=>document.getElementById('e-title').focus(),50);
+}
+
+function showEditor(){
+  document.getElementById('empty-state').style.display='none';
+  const es=document.getElementById('editor-shell');
+  es.style.display='flex';es.style.flexDirection='column';
+  document.getElementById('mood-sel-wrap').style.display='flex';
+}
+
+function saveEntry(){
+  const e=entries.find(x=>x.id===currentId); if(!e) return;
+  e.title=document.getElementById('e-title').value;
+  e.body=document.getElementById('e-body').value;
+  persist(); renderSide();
+  const t=document.getElementById('toast'); t.style.opacity='1'; setTimeout(()=>t.style.opacity='0',1800);
+}
+
+function deleteEntry(){
+  entries=entries.filter(x=>x.id!==currentId); currentId=null; persist();
+  document.getElementById('editor-shell').style.display='none';
+  document.getElementById('empty-state').style.display='flex';
+  renderSide();
+}
+
+function onEdit(){
+  updateWC();
+  const e=entries.find(x=>x.id===currentId); if(!e) return;
+  e.title=document.getElementById('e-title').value;
+  e.body=document.getElementById('e-body').value;
+}
+function updateWC(){ document.getElementById('wc').textContent=wc(document.getElementById('e-body').value)+' words'; }
+
+function scheduleMoodDetect(){
+  clearTimeout(moodTimer);
+  moodTimer=setTimeout(()=>{ if(document.getElementById('e-body').value.trim().length>40) autoDetectMood(); },3000);
+}
+
+async function autoDetectMood(){
+  const body=document.getElementById('e-body').value.trim();
+  if(!body||aiRunning) return;
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',max_tokens:60,
+      system:'You detect the dominant emotional mood from journal text. Reply with ONLY one word from this list: joyful, grateful, reflective, calm, anxious, melancholy, excited. Nothing else.',
+      messages:[{role:'user',content:body.slice(0,600)}]
+    })});
+    const d=await resp.json();
+    const raw=(d.content[0].text||'').trim().toLowerCase().replace(/[^a-z]/g,'');
+    if(MOOD_META[raw]){ setMood(raw); }
+  }catch(e){}
+}
+
+function setMood(m){
+  const e=entries.find(x=>x.id===currentId); if(!e) return;
+  e.mood=m; renderMoodBadge(m); renderMoodBtns(m);
+}
+function setMoodManual(m){ setMood(m); }
+
+function renderMoodBadge(m){
+  const mb=document.getElementById('mood-badge');
+  if(!m){ mb.style.display='none'; return; }
+  const mm=MOOD_META[m];
+  mb.style.display='flex';
+  document.getElementById('mood-dot').style.background=mm.color;
+  document.getElementById('mood-label').textContent=mm.label;
+}
+function renderMoodBtns(m){
+  document.querySelectorAll('.mood-opt').forEach(b=>b.classList.toggle('sel',b.dataset.m===m));
+}
+
+function addTagKey(ev){
+  if(ev.key!=='Enter') return;
+  const inp=document.getElementById('tag-inp');
+  const tag=inp.value.trim().toLowerCase(); if(!tag) return;
+  const e=entries.find(x=>x.id===currentId); if(!e) return;
+  if(!e.tags) e.tags=[];
+  if(!e.tags.includes(tag)){ e.tags.push(tag); renderTags(e.tags); }
+  inp.value='';
+}
+function removeTag(tag){
+  const e=entries.find(x=>x.id===currentId); if(!e) return;
+  e.tags=e.tags.filter(t=>t!==tag); renderTags(e.tags);
+}
+function renderTags(tags){
+  const row=document.getElementById('tag-row');
+  row.innerHTML=tags.map(t=>`<span class="tag-pill-e">${t}<button onclick="removeTag('${t}')" aria-label="Remove tag ${t}">×</button></span>`).join('')
+    +`<input class="tag-inp-inline" type="text" placeholder="+ add tag…" id="tag-inp" onkeydown="addTagKey(event)">`;
+}
+
+function switchTab(t){
+  activeTab=t;
+  ['reflect','summary','prompt','insight'].forEach(x=>{
+    document.getElementById('tab-'+x).classList.toggle('active',x===t);
+  });
+  if(t==='insight') renderInsights();
+  else setAIPlaceholder();
+}
+
+function setAIPlaceholder(){
+  const msgs={
+    reflect:'Write a few lines, then tap <strong>Reflect</strong> — your AI companion will meet you where you are.',
+    summary:'Write your entry, then tap <strong>Summarise</strong> to get a crisp one-line capture of your thoughts.',
+    prompt:'Tap <strong>Prompts</strong> to get personalised writing prompts tailored to what you\'ve written.',
+    insight:'<strong>Insights</strong> will surface patterns and themes across all your entries.'
+  };
+  document.getElementById('ai-content').innerHTML=`<div class="ai-placeholder">${msgs[activeTab]||''}</div>`;
+}
+
+async function runAI(type){
+  if(aiRunning) return;
+  switchTab(type);
+  const body=document.getElementById('e-body').value.trim();
+  const title=document.getElementById('e-title').value.trim();
+  if(!body && type!=='insight'){ document.getElementById('ai-content').innerHTML=`<div class="ai-placeholder">Write something first, then I can help.</div>`; return; }
+  if(type==='insight'){ renderInsights(); return; }
+
+  aiRunning=true;
+  document.getElementById('ai-content').innerHTML=`<div class="ai-loading"><i class="ti ti-sparkles" aria-hidden="true"></i> Thinking… <div class="ai-dots"><span></span><span></span><span></span></div></div>`;
+
+  const e=entries.find(x=>x.id===currentId);
+  const moodCtx = e&&e.mood ? `The writer seems to be feeling ${e.mood}.` : '';
+
+  const systems={
+    reflect:`You are a warm, insightful journaling companion. When given a journal entry, you offer a thoughtful reflection — acknowledging feelings, gently asking one deepening question, and offering one reframe or observation. Keep it conversational, 3–4 sentences max. ${moodCtx}`,
+    summary:`Summarise this journal entry in 1–2 sentences. Be precise and personal, capturing the emotional core, not just the facts. No preamble.`,
+    prompt:`Based on this journal entry, suggest 4 short, specific writing prompts (one per line, starting with a dash) that would help the writer go deeper. Make them feel personal to what they wrote, not generic.`,
+  };
+
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',max_tokens:300,
+      system:systems[type],
+      messages:[{role:'user',content:`Title: ${title||'(untitled)'}\n\n${body}`}]
+    })});
+    const d=await resp.json();
+    let text=(d.content[0].text||'').trim();
+
+    if(type==='prompt'){
+      const chips=text.split('\n').filter(l=>l.trim()).map(l=>l.replace(/^[-*]\s*/,''));
+      document.getElementById('ai-content').innerHTML=`<div class="prompt-chips">${chips.map(c=>`<button class="prompt-chip" onclick="injectPrompt('${c.replace(/'/g,"\\'")}')"> ${c}</button>`).join('')}</div>`;
+    } else {
+      document.getElementById('ai-content').innerHTML=`<div class="ai-result">${text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')}</div>`;
+    }
+  }catch(err){
+    document.getElementById('ai-content').innerHTML=`<div class="ai-placeholder">Couldn't connect right now. Try again in a moment.</div>`;
+  }
+  aiRunning=false;
+}
+
+function injectPrompt(p){
+  const ta=document.getElementById('e-body');
+  const v=ta.value;
+  ta.value=v+(v&&!v.endsWith('\n')?'\n\n':'')+p+'\n';
+  ta.focus(); updateWC();
+  const e=entries.find(x=>x.id===currentId); if(e) e.body=ta.value;
+}
+
+function renderInsights(){
+  const total=entries.length;
+  if(!total){ document.getElementById('ai-content').innerHTML=`<div class="ai-placeholder">Write more entries to unlock patterns and insights.</div>`; return; }
+  const moodCounts={};
+  entries.forEach(e=>{ if(e.mood) moodCounts[e.mood]=(moodCounts[e.mood]||0)+1; });
+  const topMood=Object.entries(moodCounts).sort((a,b)=>b[1]-a[1])[0];
+  const totalWords=entries.reduce((s,e)=>s+wc(e.body||''),0);
+  const avgWords=total?Math.round(totalWords/total):0;
+  const sorted=[...entries].sort((a,b)=>b.date.localeCompare(a.date));
+  let streak=0,cur=new Date();cur.setHours(0,0,0,0);
+  const dset=new Set(entries.map(e=>e.date));
+  while(dset.has(cur.toISOString().slice(0,10))){ streak++; cur.setDate(cur.getDate()-1); }
+
+  const allTags={};
+  entries.forEach(e=>(e.tags||[]).forEach(t=>allTags[t]=(allTags[t]||0)+1));
+  const topTag=Object.entries(allTags).sort((a,b)=>b[1]-a[1])[0];
+
+  document.getElementById('ai-content').innerHTML=`<div class="insight-cards">
+    <div class="insight-card"><div class="ic-label">Total entries</div><div class="ic-val">${total}</div></div>
+    <div class="insight-card"><div class="ic-label">Day streak</div><div class="ic-val">${streak} day${streak!==1?'s':''}</div></div>
+    <div class="insight-card"><div class="ic-label">Avg words/entry</div><div class="ic-val">${avgWords}</div></div>
+    <div class="insight-card"><div class="ic-label">Top mood</div><div class="ic-val" style="display:flex;align-items:center;gap:5px">${topMood?`<span style="width:8px;height:8px;border-radius:50%;background:${MOOD_META[topMood[0]].color}"></span>${MOOD_META[topMood[0]].label}`:'—'}</div></div>
+    ${topTag?`<div class="insight-card" style="grid-column:span 2"><div class="ic-label">Most used tag</div><div class="ic-val">#${topTag[0]} · ${topTag[1]} entr${topTag[1]!==1?'ies':'y'}</div></div>`:''}
+  </div>
+  <div style="margin-top:10px"><button class="prompt-chip" onclick="sendPrompt('Analyse my journal: I have ${total} entries, my most common mood is ${topMood?topMood[0]:'unknown'}, and I average ${avgWords} words. What patterns might you notice? What should I reflect on?')">Ask AI for deeper analysis ↗</button></div>`;
+}
+
+function doSearch(){ searchQ=document.getElementById('s-search').value; renderSide(); }
+
+(async()=>{
+  await load();
+  if(!entries.length){
+    entries=[
+      {id:gid(),date:today(),title:'First words',body:'There is something about writing that slows the mind down. Not in a dulling way — more like the way amber holds a moment perfectly still. I want to use this space to think more clearly about what actually matters.\n\nThe morning was quiet. I had coffee before anyone else was awake and just sat with the light.',mood:'calm',tags:['intention','morning'],createdAt:Date.now()},
+      {id:gid(),date:new Date(Date.now()-86400000).toISOString().slice(0,10),title:'Gratitude, strangely',body:'I caught myself being genuinely grateful today — not in the performative way, but the real kind that catches you off guard. A friend texted out of nowhere. The tomatoes came in well. Small things stacking up.',mood:'grateful',tags:['gratitude'],createdAt:Date.now()-86400000},
+    ];
+  }
+  renderSide();
+})();
+</script>
